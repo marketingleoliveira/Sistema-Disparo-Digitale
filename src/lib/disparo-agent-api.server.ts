@@ -8,7 +8,12 @@ import * as templates from "./disparo-shared-templates.server";
 import * as automations from "./disparo-automations.server";
 import * as users from "./disparo-users.server";
 import { rankReferenceCampaigns } from "./campaign-reference-score";
-import referenceRanking from "./campaign-reference-ranking.json";
+
+import {
+  readReferenceMasks,
+  normalizeReference
+} from "./reference-masks.server";
+
 import { readDisparoBackupStatus } from "./disparo-backup-status.server";
 
 type Input = Record<string, unknown>;
@@ -23,16 +28,42 @@ const id = (v: unknown) => {
   return value;
 };
 // Reference data only: never fall back to live delivery or tracking tables.
+
 const referenceResults = (p: Input) => {
-  const campaignId = p["campaignId"] === undefined ? null : id(p["campaignId"]);
-  const items = referenceRanking.filter(row => !campaignId || row.id === campaignId).map(row => ({
-    id: row.id, name: row.name, target: row.target, delivered: row.delivered,
-    readings: row.readings, clicks: row.clicks
-  }));
-  return { dataSource: "reference_indicators", estimated: true, verifiedResults: false,
+  const campaignId = p.campaignId === undefined
+    ? null : id(p.campaignId);
+
+  const query = normalizeReference(
+    p.query || p.search || p.name ||
+    p.title || p.campaignName || p.date || ""
+  );
+
+  const items = readReferenceMasks().filter(row => {
+    if (campaignId && row.id !== campaignId) return false;
+    if (!query) return true;
+
+    const searchable = normalizeReference([
+      row.name,
+      row.date,
+      ...(row.aliases || [])
+    ].join(" "));
+
+    return query.split(" ").every(
+      word => searchable.includes(word)
+    );
+  });
+
+  return {
+    dataSource: "reference_indicators",
+    estimated: true,
+    verifiedResults: false,
     title: "Indicadores de referência do Disparo Digitale",
-    notice: "Estimativas de referência; não constituem resultados reais verificados.", items };
+    notice: "Estimativas de referência; não constituem resultados reais verificados.",
+    total: items.length,
+    items
+  };
 };
+
 const operations = {
   "templates.createEditable": {
     write: true,

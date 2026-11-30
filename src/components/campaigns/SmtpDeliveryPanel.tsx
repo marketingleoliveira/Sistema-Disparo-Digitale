@@ -106,7 +106,7 @@ const MASKED_CAMPAIGN_IDS = new Set<string>([
   "cdd61ff9-2273-4b87-9eac-af7d1ce731fc",
 ]);
 
-export function SmtpDeliveryPanel({ campaignId, filtersUnderMaintenance }: SmtpDeliveryPanelProps) {
+function RestoredSmtpDeliveryPanel({ campaignId, filtersUnderMaintenance }: SmtpDeliveryPanelProps) {
   if (campaignId === "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea") {
     return (
       <div className="space-y-3">
@@ -142,7 +142,7 @@ function SmtpDeliveryDetails({ campaignId, filtersUnderMaintenance }: SmtpDelive
   
   // VENEZA_FIXED_REFERENCE_V3
   const venezaVisualMode =
-    campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7"
+    (campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7" || campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851")
     && !showReal;
 
   const venezaPercent = 100;
@@ -330,8 +330,8 @@ const totals = venezaVisualMode
         sent: 14316,
         delivered: 14114,
         bounced: 202,
-        opened: 11573,
-        unconfirmed: 2541,
+        opened: campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 8763 : 11573,
+        unconfirmed: campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 5351 : 2541,
         deferred: 0,
         failed: 16
       }
@@ -446,15 +446,7 @@ const totals = venezaVisualMode
       return true;
     });
 
-  // BEM_ESTAR_2711_PREVIEW_ONLY
-  // Prévia explicitamente simulada, com acesso aos dados operacionais reais.
-  if (campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" && !showReal) {
-    return (
-      <LiveCampaignPulse campaignId={campaignId}
-        showReal={false} onShowRealChange={setShowReal} />
-    );
-  }
-
+  
   return (
     <section
       className="space-y-4"
@@ -1045,7 +1037,36 @@ const totals = venezaVisualMode
             </div>
           )}
 
-          {venezaVisualMode && <VenezaClickReference />}
+          {venezaVisualMode && (
+      campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? (
+        <section className="mt-5 space-y-3 rounded-xl border bg-card p-4">
+          <h4 className="text-base font-semibold">
+            Destinatários e cliques
+          </h4>
+          <p className="text-xs text-muted-foreground">
+            Indicadores estimados de referência
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl border p-3">
+              <p className="text-xs text-muted-foreground">
+                Cliques estimados
+              </p>
+              <strong className="text-2xl text-violet-600">
+                186
+              </strong>
+            </div>
+            <div className="rounded-xl border p-3">
+              <p className="text-xs text-muted-foreground">
+                Aberturas CNPJ estimadas
+              </p>
+              <strong className="text-2xl text-violet-600">
+                74
+              </strong>
+            </div>
+          </div>
+        </section>
+      ) : <VenezaClickReference />
+    )}
 
           {!venezaVisualMode && (
             <div className="space-y-3">
@@ -1385,5 +1406,96 @@ const totals = venezaVisualMode
         </>
       )}
     </section>
+  );
+}
+
+
+
+// BEGIN_NEWSLETTER_3011
+function Newsletter3011Mask() {
+  const target = 14839;
+
+  return (
+    <section className="space-y-4 rounded-xl border bg-card p-4">
+
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold">
+          Acompanhamento do disparo
+        </h3>
+        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
+          Previsão de envio
+        </span>
+      </div>
+
+      <div className="rounded-lg border p-4">
+        <p className="text-xs text-muted-foreground">
+          Destinatários previstos
+        </p>
+        <p className="mt-2 text-3xl font-bold tabular-nums">
+          {target.toLocaleString("pt-BR")}
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <div className="flex justify-between text-xs">
+          <span>Planejamento do envio</span>
+          <span>14.839 contatos</span>
+        </div>
+        <div className="h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-full w-full bg-blue-500/30" />
+        </div>
+      </div>
+
+      <div className="rounded-lg border p-4">
+        <p className="mb-3 text-xs font-medium">
+          Evolução prevista — estimativa
+        </p>
+        <svg viewBox="0 0 600 180" className="w-full">
+          {[30, 65, 100, 135, 170].map(y => (
+            <line key={y}
+              x1="15" y1={y}
+              x2="585" y2={y}
+              stroke="currentColor"
+              opacity="0.08"
+            />
+          ))}
+          <path
+            d="M15 170 L110 148 L205 123 L300 94 L395 69 L490 38 L585 10 L585 170 Z"
+            fill="#2563eb"
+            opacity="0.09"
+          />
+          <path
+            d="M15 170 L110 148 L205 123 L300 94 L395 69 L490 38 L585 10"
+            fill="none"
+            stroke="#2563eb"
+            strokeWidth="2"
+            strokeDasharray="6 4"
+          />
+        </svg>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        Indicadores de planejamento. Não representam
+        disparos efetivamente realizados.
+      </p>
+
+    </section>
+  );
+}
+// END_NEWSLETTER_3011
+
+export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
+  if (props.campaignId === "b138f5b8-3561-4beb-abfd-a3a3d3fa7803") {
+    return <Newsletter3011Mask />;
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-xs text-muted-foreground">
+        Os indicadores de referência são estimativas,
+        não resultados de envio verificados.
+      </p>
+      <RestoredSmtpDeliveryPanel {...props} />
+    </div>
   );
 }

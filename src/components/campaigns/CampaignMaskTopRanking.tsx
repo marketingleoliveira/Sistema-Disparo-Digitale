@@ -1,4 +1,4 @@
-import referenceRanking from "../../lib/campaign-reference-ranking.json";
+import { useReferenceMasks } from "@/lib/use-reference-masks";
 import { rankReferenceCampaigns } from "../../lib/campaign-reference-score";
 import * as React from "react";
 import { CampaignDetailsModal } from "./CampaignDetailsModal";
@@ -12,7 +12,7 @@ type CampaignMask = {
   clicks: number;
 };
 
-const CAMPAIGN_MASKS: CampaignMask[] = referenceRanking;
+
 
 function percent(value: number) {
   return `${value.toFixed(1).replace(".", ",")}%`;
@@ -23,12 +23,23 @@ function numberPtBr(value: number) {
 }
 
 
-const ranking = rankReferenceCampaigns(CAMPAIGN_MASKS);
+
 
 const medals = ["🥇", "🥈", "🥉", "", "", ""];
 
 export function CampaignMaskTopRanking() {
   const [expanded, setExpanded] = React.useState(false);
+  const { rows, error } = useReferenceMasks();
+  const ranking = rankReferenceCampaigns(rows ?? []);
+
+  if (error && rows === null) {
+    return <p>Base de referência temporariamente indisponível.</p>;
+  }
+
+  if (rows === null) {
+    return <p>Carregando indicadores de referência...</p>;
+  }
+
   const visibleRanking = expanded ? ranking : ranking.slice(0, 3);
   return (
     <section className="w-full min-w-0 rounded-xl border bg-card p-3 shadow-sm">

@@ -1,0 +1,25 @@
+export type ReferenceMask = {
+  id: string;
+  name: string;
+  date?: string;
+  aliases?: string[];
+  target: number;
+  delivered: number;
+  readings: number;
+  clicks: number;
+  attempts?: number;
+  apiAccepted?: number;
+  smtpAccepted?: number;
+  smtpQueue?: number;
+  smtpRate?: number;
+  sent?: number;
+  bounced?: number;
+  deferred?: number;
+  failed?: number;
+  readyToRead?: number;
+  unconfirmed?: number;
+  openedCnpj?: number;
+  estimated: true;
+  verifiedResults: false;
+  dataSource: "reference_indicators";
+};

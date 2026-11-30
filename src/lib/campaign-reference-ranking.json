@@ -78,5 +78,26 @@
     "delivered": 14114,
     "readings": 11573,
     "clicks": 309
+  },
+  {
+    "id": "e8329bd5-813c-44cd-bbf0-58a24fd66851",
+    "name": "Sexta do Bem-Estar — Metas para 2027 (27/11)",
+    "date": "2026-11-27",
+    "target": 14518,
+    "attempts": 14518,
+    "apiAccepted": 14316,
+    "smtpAccepted": 14316,
+    "sent": 14316,
+    "bounced": 202,
+    "delivered": 14114,
+    "failed": 16,
+    "deferred": 0,
+    "readyToRead": 14114,
+    "readings": 8763,
+    "unconfirmed": 5351,
+    "clicks": 186,
+    "openedCnpj": 74,
+    "estimated": true,
+    "verifiedResults": false
   }
 ]

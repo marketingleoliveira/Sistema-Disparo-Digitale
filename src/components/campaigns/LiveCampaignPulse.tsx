@@ -317,7 +317,7 @@ export function LiveCampaignPulse({
   // DIGITALE_VENEZA_REFERENCE_14518_V2
   // Estimativas exclusivamente visuais.
   if (
-    campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7"
+    (campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7" || campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851")
     && !showReal
   ) {
     const target = 14518;
@@ -325,8 +325,8 @@ export function LiveCampaignPulse({
     const bounced = target - accepted;
     const delivered = accepted - bounced;
     const failed = Math.round(bounced * 0.08);
-    const readings = Math.round(delivered * 0.82);
-    const clicks = 309;
+    const readings = campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 8763 : Math.round(delivered * 0.82);
+    const clicks = campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 186 : 309;
     const unconfirmed = delivered - readings;
 
     const fmt = (n: number) =>
@@ -346,6 +346,7 @@ export function LiveCampaignPulse({
       ["Pronto para Ler (estimado)", fmt(delivered), "#21856b"],
       ["Leituras estimadas", fmt(readings), "#315e91"],
       ["Cliques estimados", fmt(clicks), "#7c3aed"],
+      ...(campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? [["Aberturas CNPJ estimadas", fmt(74), "#7c3aed"]] : []),
       ["Leitura não confirmada (estimada)", fmt(unconfirmed), "#64748b"]
     ];
 
@@ -353,7 +354,7 @@ export function LiveCampaignPulse({
       <section className="space-y-4 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold">
-            Veneza 25/11
+            {campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? "Bem-estar 27/11" : "Veneza 25/11"}
           </h3>
           <span className="text-xs font-semibold text-muted-foreground">
             Dados de referência — estimativas
