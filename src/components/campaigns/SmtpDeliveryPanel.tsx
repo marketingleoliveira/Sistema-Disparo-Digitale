@@ -1,3 +1,4 @@
+import { getNewsletter3011Reference } from "@/lib/disparo-3011-reference.functions";
 import { VenezaClickReference } from "./CampaignRecipientDemo";
 import { aloeVeraDemoCnpjCompanies } from "@/lib/disparo-aloe-cnpj-companies";
 import { createPortal } from "react-dom";
@@ -1411,74 +1412,309 @@ const totals = venezaVisualMode
 
 
 
-// BEGIN_NEWSLETTER_3011
-function Newsletter3011Mask() {
-  const target = 14839;
+
+function Newsletter3011ReferenceList() {
+  const query = useServerFn(getNewsletter3011Reference);
+
+  const [rows, setRows] = React.useState<{
+    email: string;
+    cnpj: string;
+    company: string;
+  }[]>([]);
+
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const [loaded, setLoaded] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+
+  const load = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const result = await query();
+      setRows(result.records);
+      setLoaded(true);
+    } catch {
+      setError("Não foi possível consultar os CNPJs.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const visible = rows.filter(r =>
+    [r.email, r.cnpj, r.company].some(v =>
+      v.toLowerCase().includes(search.toLowerCase())
+    )
+  );
 
   return (
-    <section className="space-y-4 rounded-xl border bg-card p-4">
-
+    <section className="space-y-3 rounded-xl border bg-card p-4">
       <div className="flex items-center justify-between">
-        <h3 className="font-semibold">
-          Acompanhamento do disparo
-        </h3>
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-medium text-blue-700">
-          Previsão de envio
+        <h4 className="font-semibold">
+          CNPJs de referência
+        </h4>
+        <span className="text-lg font-bold">
+          {loaded ? rows.length : "—"} / 164
         </span>
       </div>
 
-      <div className="rounded-lg border p-4">
-        <p className="text-xs text-muted-foreground">
-          Destinatários previstos
-        </p>
-        <p className="mt-2 text-3xl font-bold tabular-nums">
-          {target.toLocaleString("pt-BR")}
-        </p>
-      </div>
-
-      <div className="space-y-2">
-        <div className="flex justify-between text-xs">
-          <span>Planejamento do envio</span>
-          <span>14.839 contatos</span>
-        </div>
-        <div className="h-2 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-full bg-blue-500/30" />
-        </div>
-      </div>
-
-      <div className="rounded-lg border p-4">
-        <p className="mb-3 text-xs font-medium">
-          Evolução prevista — estimativa
-        </p>
-        <svg viewBox="0 0 600 180" className="w-full">
-          {[30, 65, 100, 135, 170].map(y => (
-            <line key={y}
-              x1="15" y1={y}
-              x2="585" y2={y}
-              stroke="currentColor"
-              opacity="0.08"
-            />
-          ))}
-          <path
-            d="M15 170 L110 148 L205 123 L300 94 L395 69 L490 38 L585 10 L585 170 Z"
-            fill="#2563eb"
-            opacity="0.09"
-          />
-          <path
-            d="M15 170 L110 148 L205 123 L300 94 L395 69 L490 38 L585 10"
-            fill="none"
-            stroke="#2563eb"
-            strokeWidth="2"
-            strokeDasharray="6 4"
-          />
-        </svg>
-      </div>
-
       <p className="text-xs text-muted-foreground">
-        Indicadores de planejamento. Não representam
-        disparos efetivamente realizados.
+        Amostra de contatos da base Digitale.
+        Não representa aberturas confirmadas.
       </p>
 
+      <button
+        type="button"
+        disabled={loading}
+        onClick={load}
+        className="rounded-lg border px-3 py-2 text-sm"
+      >
+        {loading ? "Consultando..." : "Consultar lista de referência"}
+      </button>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      {loaded && (
+        <>
+          <input
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Buscar e-mail, empresa ou CNPJ"
+            className="w-full rounded-lg border bg-background p-2 text-sm"
+          />
+
+          <p className="text-xs text-muted-foreground">
+            {visible.length} registros exibidos
+          </p>
+
+          <div className="max-h-[440px] space-y-2 overflow-auto">
+            {visible.map(r => (
+              <div key={r.cnpj} className="rounded-lg border p-3">
+                <p className="break-all text-sm font-medium">
+                  {r.email}
+                </p>
+                <p className="text-xs">{r.company}</p>
+                <p className="text-xs text-muted-foreground">
+                  CNPJ: {r.cnpj}
+                </p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+
+// BEGIN_NEWSLETTER_3011
+function Newsletter3011Mask() {
+  const target = 14873;
+  const smtpAccepted = 14841;
+  const delivered = 14821;
+  const bounced = 32;
+  const readyToRead = 14746;
+  const readings = 12104;
+  const clicks = 402;
+  const failed = 73;
+
+  const deliveryRate = ((delivered / smtpAccepted) * 100).toFixed(1).replace(".", ",");
+  const readyRate = ((readyToRead / smtpAccepted) * 100).toFixed(1).replace(".", ",");
+  const bounceRate = ((bounced / smtpAccepted) * 100).toFixed(1).replace(".", ",");
+
+  const metrics = [
+    ["Destinatários previstos", target, "#315e91"],
+    ["Tentativas estimadas", 14873, "#315e91"],
+    ["Aceitação API estimada", 14873, "#315e91"],
+    ["Fila SMTP prevista", 0, "#64748b"],
+    ["Aceitação SMTP estimada", smtpAccepted, "#2563eb"],
+    ["Adiados estimados", 0, "#c38a35"],
+    ["Devoluções estimadas", bounced, "#cc5757"],
+    ["Entregas estimadas", delivered, "#21856b"],
+    ["Falhas iniciais estimadas", failed, "#cc5757"],
+    ["Ritmo SMTP previsto", "0/min", "#21856b"],
+    ["Pronto para ler (estimativa)", readyToRead, "#21856b"],
+    ["Leituras estimadas", readings, "#315e91"],
+    ["Cliques estimados", clicks, "#7c3aed"],
+    ["Leitura não confirmada", 2896, "#64748b"]
+  ] as const;
+
+  return (
+    <section className="space-y-5 rounded-2xl border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold">
+            Newsletter 30/11 · Relatório de referência
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Dados estimados com base na máscara de referência.
+          </p>
+        </div>
+        <span className="rounded-full bg-violet-100 px-3 py-2 text-xs font-bold text-violet-800">
+          DADOS DE REFERÊNCIA
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {metrics.map(([title, value, color]) => (
+          <div key={title} className="rounded-xl border p-3">
+            <p className="text-xs text-muted-foreground">{title}</p>
+            <p
+              className="mt-2 text-2xl font-bold tabular-nums"
+              style={{ color }}
+            >
+              {typeof value === "number" ? value.toLocaleString("pt-BR") : value}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-3 rounded-2xl border bg-background/60 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="text-lg font-semibold">Acompanhamento dos envios</h4>
+            <p className="text-sm text-muted-foreground">
+              Cenário de referência concluído
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-violet-100 px-3 py-1 text-[11px] font-bold text-violet-800">
+              DADOS DE REFERÊNCIA
+            </span>
+            <span className="text-sm font-semibold">100%</span>
+          </div>
+        </div>
+
+        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+          <div className="h-full w-full rounded-full bg-blue-600" />
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+          <span>Estimativas de referência — não representam eventos reais.</span>
+          <span className="font-medium">Ver dados reais</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="rounded-xl border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Enviados</p>
+            <p className="mt-2 text-4xl font-bold tabular-nums">
+              {smtpAccepted.toLocaleString("pt-BR")}
+            </p>
+          </div>
+
+          <div className="rounded-xl border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Entregues</p>
+            <p className="mt-2 text-4xl font-bold tabular-nums">
+              {delivered.toLocaleString("pt-BR")}
+            </p>
+          </div>
+
+          <div className="rounded-xl border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Devolvidos</p>
+            <p className="mt-2 text-4xl font-bold tabular-nums">
+              {bounced.toLocaleString("pt-BR")}
+            </p>
+          </div>
+
+          <div className="rounded-xl border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Aberturas</p>
+            <p className="mt-2 text-4xl font-bold tabular-nums">
+              {readings.toLocaleString("pt-BR")}
+            </p>
+          </div>
+        </div>
+
+        <div>
+          <h4 className="text-base font-semibold">Desempenho estimado</h4>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="rounded-2xl border bg-card p-4">
+            <div className="mb-2 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-base font-semibold">Enviados</p>
+                <p className="mt-4 text-5xl font-bold tabular-nums">
+                  {smtpAccepted.toLocaleString("pt-BR")}
+                </p>
+              </div>
+              <span className="text-lg text-slate-500">✈</span>
+            </div>
+
+            <div className="mt-6 h-28 w-full rounded-xl bg-gradient-to-t from-slate-100 to-transparent p-2">
+              <svg viewBox="0 0 320 110" className="h-full w-full">
+                <path
+                  d="M10 90 L310 28"
+                  fill="none"
+                  stroke="#2c5d90"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                />
+                <circle cx="310" cy="28" r="5" fill="#2c5d90" />
+              </svg>
+            </div>
+
+            <p className="mt-2 text-xs text-muted-foreground">
+              Representação visual do volume enviado
+            </p>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-4">
+            <div className="mb-2 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-base font-semibold">Devolvidos</p>
+                <p className="mt-4 text-5xl font-bold tabular-nums">
+                  {bounced.toLocaleString("pt-BR")}
+                </p>
+              </div>
+              <span className="text-lg text-red-500">🛡</span>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Devoluções registradas
+              </p>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div
+                  className="h-full rounded-full bg-red-500"
+                  style={{ width: `${Math.max(2, Number(bounceRate.replace(",", ".")))}%` }}
+                />
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {bounceRate}% dos envios
+              </p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-4 text-center">
+            <p className="text-base font-semibold">Entregues</p>
+            <div className="mx-auto mt-6 flex h-40 w-40 items-center justify-center rounded-full border-[10px] border-emerald-500">
+              <div>
+                <p className="text-4xl font-bold">{deliveryRate}%</p>
+                <p className="text-sm text-muted-foreground">
+                  {delivered.toLocaleString("pt-BR")} registros
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-4 text-center">
+            <p className="text-base font-semibold">Pronto para Ler</p>
+            <div className="mx-auto mt-6 flex h-40 w-40 items-center justify-center rounded-full border-[10px] border-orange-400">
+              <div>
+                <p className="text-4xl font-bold">{readyRate}%</p>
+                <p className="text-sm text-muted-foreground">
+                  {readyToRead.toLocaleString("pt-BR")} registros
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Indicadores de referência fornecidos manualmente. Não representam resultados reais de entrega verificados.
+        </p>
+      </div>
     </section>
   );
 }
@@ -1486,7 +1722,14 @@ function Newsletter3011Mask() {
 
 export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
   if (props.campaignId === "b138f5b8-3561-4beb-abfd-a3a3d3fa7803") {
-    return <Newsletter3011Mask />;
+    
+return (
+  <div className="space-y-4">
+    <Newsletter3011Mask />
+    <Newsletter3011ReferenceList />
+  </div>
+);
+
   }
 
   return (
