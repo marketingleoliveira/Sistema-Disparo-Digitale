@@ -646,6 +646,11 @@ const totals = venezaVisualMode
       <LiveCampaignPulse campaignId={campaignId}
         showReal={showReal} onShowRealChange={setShowReal} />
 
+      {/* CARIBE_MASK_ONLY_V1 */}
+      {(campaignId !== "92b45375-4efa-458f-b81b-98eda074e1b6" || showReal) && (
+        <>
+
+
 
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1404,6 +1409,8 @@ const totals = venezaVisualMode
               Atualização automática a cada 30 segundos.
             </p>
           )}
+        </>
+      )}
         </>
       )}
     </section>

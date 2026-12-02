@@ -19,6 +19,7 @@ export const NEWSLETTER_2311_MASK_CAMPAIGN_ID = "0f1e6d18-98aa-48a9-97ef-5c9b655
 const NEWSLETTER_2311_REFERENCE_TARGET = 18973;
 
 export function hasSendingMask(campaignId?: string) {
+  if (campaignId === "92b45375-4efa-458f-b81b-98eda074e1b6") return true;
   return campaignId === LYON_SENDING_MASK_CAMPAIGN_ID ||
     campaignId === NEWSLETTER_2311_MASK_CAMPAIGN_ID ||
     campaignId === "274613ce-eaa7-4214-8e98-9266dcb664dd";
@@ -442,6 +443,71 @@ export function LiveCampaignPulse({
         </div>
         {onShowRealChange && <button type="button" className="text-sm underline" onClick={() => onShowRealChange(true)}>Ver dados reais da campanha</button>}
       </div>
+    ));
+  }
+
+
+  // CARIBE_0212_SENDING_MASK_V1
+  // Simulacao visual, sem alterar disparos reais.
+  if (
+    campaignId === "92b45375-4efa-458f-b81b-98eda074e1b6"
+    && !showReal
+  ) {
+    return renderCard(() => (
+      <section className="space-y-4 rounded-2xl border bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-base font-semibold">
+            Acompanhamento de envio
+          </h3>
+          <span className="rounded-full bg-violet-100 px-3 py-2 text-xs font-bold text-violet-800">
+            SIMULAÇÃO
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-xl border p-3">
+            <p className="text-xs text-muted-foreground">
+              Status simulado
+            </p>
+            <p className="mt-2 text-2xl font-bold text-blue-600">
+              Enviando
+            </p>
+          </div>
+
+          <div className="rounded-xl border p-3">
+            <p className="text-xs text-muted-foreground">
+              Destinatários previstos
+            </p>
+            <p className="mt-2 text-2xl font-bold text-blue-600 tabular-nums">
+              14.876
+            </p>
+          </div>
+        </div>
+
+        <p className="text-sm font-medium">
+          Enviando para 14.876 contatos (simulação)
+        </p>
+
+        <div className="space-y-2">
+          <span className="text-sm font-medium">
+            Progresso simulado
+          </span>
+
+          <div className="h-3 overflow-hidden rounded-full bg-muted">
+            <div className="h-full w-1/3 rounded-full bg-blue-600/70 animate-pulse motion-reduce:animate-none" />
+          </div>
+        </div>
+
+        {onShowRealChange && (
+          <button
+            type="button"
+            className="text-xs text-muted-foreground underline"
+            onClick={() => onShowRealChange(true)}
+          >
+            Ver dados reais da campanha
+          </button>
+        )}
+      </section>
     ));
   }
 
