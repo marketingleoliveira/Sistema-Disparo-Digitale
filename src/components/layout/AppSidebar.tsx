@@ -68,6 +68,7 @@ const sidebarStructure: { group: string; items: NavItem[] }[] = [
       { label: "Templates", icon: FileText, href: "/templates" },
       { label: "E-mails", icon: Mail, href: "/email-templates" },
       { label: "Automações", icon: Zap, href: "/automations" },
+      { label: "RANKING", icon: TrendingUp, href: "/ranking" },
     ],
   },
   {
@@ -215,7 +216,12 @@ export function AppSidebar() {
                 {group.group}
               </h2>
               <nav className="space-y-1">
-                {group.items.map((item) => (
+                {group.items.filter(item =>
+                  item.href !== "/ranking" ||
+                  ["Desenvolvedor", "Diretoria", "Gerência"].includes(
+                    String(user?.role)
+                  )
+                ).map((item) => (
                   <SidebarItem key={item.label} item={item} />
                 ))}
               </nav>
