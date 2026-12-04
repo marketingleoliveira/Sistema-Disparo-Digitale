@@ -24,12 +24,15 @@ export function useTemplateLibrary() {
     shared.remove(id);
   }, [shared.remove]);
 
-  const duplicateTemplate = React.useCallback((id: string) => {
+  const duplicateTemplate = React.useCallback(async (id: string) => {
     const current = shared.getItems().find(item => item.id === id);
-    if (!current) return;
+    if (!current) return false;
+
     const now = new Date().toISOString();
-    shared.upsert({
-      ...current,
+    const copy = structuredClone(current);
+
+    return await shared.upsert({
+      ...copy,
       id: createTemplateId("copy"),
       name: `${current.name} (cópia)`,
       createdAt: now,

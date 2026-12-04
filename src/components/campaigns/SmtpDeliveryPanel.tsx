@@ -647,7 +647,8 @@ const totals = venezaVisualMode
         showReal={showReal} onShowRealChange={setShowReal} />
 
       {/* CARIBE_MASK_ONLY_V1 */}
-      {(campaignId !== "92b45375-4efa-458f-b81b-98eda074e1b6" || showReal) && (
+      {((campaignId !== "92b45375-4efa-458f-b81b-98eda074e1b6"
+          && campaignId !== "35942a44-99b6-4e61-82bb-aadf79a9a0b1") || showReal) && (
         <>
 
 

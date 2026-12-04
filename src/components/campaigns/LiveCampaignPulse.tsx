@@ -19,6 +19,7 @@ export const NEWSLETTER_2311_MASK_CAMPAIGN_ID = "0f1e6d18-98aa-48a9-97ef-5c9b655
 const NEWSLETTER_2311_REFERENCE_TARGET = 18973;
 
 export function hasSendingMask(campaignId?: string) {
+  if (campaignId === "35942a44-99b6-4e61-82bb-aadf79a9a0b1") return true;
   if (campaignId === "92b45375-4efa-458f-b81b-98eda074e1b6") return true;
   return campaignId === LYON_SENDING_MASK_CAMPAIGN_ID ||
     campaignId === NEWSLETTER_2311_MASK_CAMPAIGN_ID ||
@@ -447,14 +448,15 @@ export function LiveCampaignPulse({
   }
 
 
-  // CARIBE_0212_SENDING_MASK_V1
-  // Simulacao visual, sem alterar disparos reais.
-  if (
-    campaignId === "92b45375-4efa-458f-b81b-98eda074e1b6"
-    && !showReal
-  ) {
+  
+  // BEM_ESTAR_0412_SENDING_MASK_V1
+  // Simulação exclusivamente visual.
+  if (campaignId === "35942a44-99b6-4e61-82bb-aadf79a9a0b1" && !showReal) {
     return renderCard(() => (
-      <section className="space-y-4 rounded-2xl border bg-card p-4">
+      <section
+        data-bem-estar-0412-mask="v1"
+        className="space-y-4 rounded-2xl border bg-card p-4"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold">
             Acompanhamento de envio
@@ -479,14 +481,10 @@ export function LiveCampaignPulse({
               Destinatários previstos
             </p>
             <p className="mt-2 text-2xl font-bold text-blue-600 tabular-nums">
-              14.876
+              3
             </p>
           </div>
         </div>
-
-        <p className="text-sm font-medium">
-          Enviando para 14.876 contatos (simulação)
-        </p>
 
         <div className="space-y-2">
           <span className="text-sm font-medium">
@@ -510,6 +508,55 @@ export function LiveCampaignPulse({
       </section>
     ));
   }
+
+  // CARIBE_0212_LYON_LAYOUT_V3_EXATO
+  if (campaignId === "92b45375-4efa-458f-b81b-98eda074e1b6" && !showReal) {
+    const total = 14876;
+    const formatCaribe = (v: number) => number(v);
+    const caribeMetrics: ReadonlyArray<readonly [string,string,string]> = [
+      ["Destinatários previstos", formatCaribe(total), "#315e91"],
+      ["Tentativas registradas", formatCaribe(total), "#315e91"],
+      ["Aceitos pela API", formatCaribe(total), "#315e91"],
+      ["Na fila SMTP", "0", "#64748b"],
+      ["Aceitos pelo SMTP", formatCaribe(total), "#2563eb"],
+      ["Adiados", "0", "#c38a35"],
+      ["Devolvidos", "135", "#cc5757"],
+      ["Entregues confirmados", formatCaribe(total - 135), "#21856b"],
+      ["Falhas iniciais", "0", "#cc5757"],
+      ["Ritmo do motor SMTP", "0/min", "#21856b"],
+      ["Pronto para Ler", formatCaribe(total - 135), "#21856b"],
+      ["Leituras", "13.173", "#315e91"],
+      ["Cliques", "374", "#7c3aed"],
+      ["Leitura não confirmada", "5.083", "#64748b"]
+    ];
+    return renderCard(() => (
+      <div data-digitale-caribe-lyon-mask="v1" className="space-y-4 rounded-2xl border bg-card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-base font-semibold">Monitoramento em tempo real</h3>
+          <span className="rounded-full bg-violet-100 px-3 py-2 text-xs font-bold text-violet-800">DADOS DEMO</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {caribeMetrics.map(([title, value, color]) => (
+            <div key={title} className="rounded-xl border p-3">
+              <p className="text-xs text-muted-foreground">{title}</p>
+              <p className="mt-2 text-2xl font-bold tabular-nums" style={{ color }}>{value}</p>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-2">
+          <div className="flex justify-between text-sm">
+            <span className="font-medium">Progresso da preparação (DEMO)</span>
+            <span className="font-bold tabular-nums">100%</span>
+          </div>
+          <div className="h-3 overflow-hidden rounded-full bg-muted">
+            <div className="h-full w-full rounded-full bg-blue-600" />
+          </div>
+        </div>
+      </div>
+    ));
+  }
+
+
 
   // Cenário fictício, independente do estado operacional.
   // Não altera status, destinatários, fila, APIs ou relatórios reais.

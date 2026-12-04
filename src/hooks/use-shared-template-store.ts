@@ -60,8 +60,10 @@ export function useSharedTemplateStore<T extends { id: string }>(kind: SharedTem
     pending.current += 1;
     try {
       await operation();
+      return true;
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Falha ao sincronizar template.");
+      return false;
     } finally {
       pending.current -= 1;
       revision.current += 1;
@@ -71,9 +73,9 @@ export function useSharedTemplateStore<T extends { id: string }>(kind: SharedTem
 
   const getItems = React.useCallback(() => dataRef.current, []);
 
-  const upsert = React.useCallback((item: T) => {
+  const upsert = React.useCallback(async (item: T) => {
     local([item, ...dataRef.current.filter(t => t.id !== item.id)]);
-    void persist(() => saveSharedTemplate({ data: { kind, template: item } }));
+    return await persist(() => saveSharedTemplate({ data: { kind, template: item } }));
   }, [kind, local, persist]);
 
   const remove = React.useCallback((id: string) => {

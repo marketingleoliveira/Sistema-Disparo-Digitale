@@ -23,6 +23,7 @@ import { Route as AuthenticatedLeadsAprovadosRouteImport } from './routes/_authe
 import { Route as AuthenticatedListsRouteImport } from './routes/_authenticated/lists'
 import { Route as AuthenticatedMetricsRouteImport } from './routes/_authenticated/metrics'
 import { Route as AuthenticatedPerfilRouteImport } from './routes/_authenticated/perfil'
+import { Route as AuthenticatedRankingRouteImport } from './routes/_authenticated/ranking'
 import { Route as AuthenticatedReportsRouteImport } from './routes/_authenticated/reports'
 import { Route as AuthenticatedSegmentsRouteImport } from './routes/_authenticated/segments'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -119,6 +120,11 @@ const AuthenticatedMetricsRoute = AuthenticatedMetricsRouteImport.update({
 const AuthenticatedPerfilRoute = AuthenticatedPerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedRankingRoute = AuthenticatedRankingRouteImport.update({
+  id: '/ranking',
+  path: '/ranking',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedReportsRoute = AuthenticatedReportsRouteImport.update({
@@ -268,6 +274,7 @@ export interface FileRoutesByFullPath {
   '/lists': typeof AuthenticatedListsRoute
   '/metrics': typeof AuthenticatedMetricsRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/ranking': typeof AuthenticatedRankingRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/segments': typeof AuthenticatedSegmentsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/lists': typeof AuthenticatedListsRoute
   '/metrics': typeof AuthenticatedMetricsRoute
   '/perfil': typeof AuthenticatedPerfilRoute
+  '/ranking': typeof AuthenticatedRankingRoute
   '/reports': typeof AuthenticatedReportsRoute
   '/segments': typeof AuthenticatedSegmentsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -350,6 +358,7 @@ export interface FileRoutesById {
   '/_authenticated/lists': typeof AuthenticatedListsRoute
   '/_authenticated/metrics': typeof AuthenticatedMetricsRoute
   '/_authenticated/perfil': typeof AuthenticatedPerfilRoute
+  '/_authenticated/ranking': typeof AuthenticatedRankingRoute
   '/_authenticated/reports': typeof AuthenticatedReportsRoute
   '/_authenticated/segments': typeof AuthenticatedSegmentsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -392,6 +401,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/metrics'
     | '/perfil'
+    | '/ranking'
     | '/reports'
     | '/segments'
     | '/settings'
@@ -432,6 +442,7 @@ export interface FileRouteTypes {
     | '/lists'
     | '/metrics'
     | '/perfil'
+    | '/ranking'
     | '/reports'
     | '/segments'
     | '/settings'
@@ -473,6 +484,7 @@ export interface FileRouteTypes {
     | '/_authenticated/lists'
     | '/_authenticated/metrics'
     | '/_authenticated/perfil'
+    | '/_authenticated/ranking'
     | '/_authenticated/reports'
     | '/_authenticated/segments'
     | '/_authenticated/settings'
@@ -615,6 +627,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof AuthenticatedPerfilRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/ranking': {
+      id: '/_authenticated/ranking'
+      path: '/ranking'
+      fullPath: '/ranking'
+      preLoaderRoute: typeof AuthenticatedRankingRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/reports': {
@@ -824,6 +843,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedListsRoute: typeof AuthenticatedListsRoute
   AuthenticatedMetricsRoute: typeof AuthenticatedMetricsRoute
   AuthenticatedPerfilRoute: typeof AuthenticatedPerfilRoute
+  AuthenticatedRankingRoute: typeof AuthenticatedRankingRoute
   AuthenticatedReportsRoute: typeof AuthenticatedReportsRoute
   AuthenticatedSegmentsRoute: typeof AuthenticatedSegmentsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
@@ -850,6 +870,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedListsRoute: AuthenticatedListsRoute,
   AuthenticatedMetricsRoute: AuthenticatedMetricsRoute,
   AuthenticatedPerfilRoute: AuthenticatedPerfilRoute,
+  AuthenticatedRankingRoute: AuthenticatedRankingRoute,
   AuthenticatedReportsRoute: AuthenticatedReportsRoute,
   AuthenticatedSegmentsRoute: AuthenticatedSegmentsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,

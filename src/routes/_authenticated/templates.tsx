@@ -124,6 +124,28 @@ function TemplatesPage() {
   const { templates, isLoaded, addTemplate, updateTemplate, removeTemplate, duplicateTemplate } =
     useTemplateLibrary();
 
+  const [duplicating, setDuplicating] =
+    React.useState<string | null>(null);
+
+  const handleDuplicate = async (id: string) => {
+    if (duplicating) return;
+
+    setDuplicating(id);
+
+    try {
+      const saved = await duplicateTemplate(id);
+
+      if (saved) {
+        toast.success("Template duplicado e salvo com sucesso.");
+      } else {
+        toast.error("Não foi possível salvar a cópia.");
+      }
+    } finally {
+      setDuplicating(null);
+    }
+  };
+
+
   const matches = React.useCallback(
     (name: string, category: string) => {
       const byCategory = activeCategory === "Todos" || category === activeCategory;
@@ -451,10 +473,8 @@ function TemplatesPage() {
                         variant="secondary"
                         className="h-8 w-10 p-0"
                         aria-label={`Duplicar ${template.name}`}
-                        onClick={() => {
-                          duplicateTemplate(template.id);
-                          toast.success("Template duplicado.");
-                        }}
+                        disabled={duplicating !== null}
+                        onClick={() => void handleDuplicate(template.id)}
                       >
                         <Copy size={14} />
                       </Button>
@@ -483,6 +503,22 @@ function TemplatesPage() {
                   <p className="mt-0.5 text-[10px] text-muted-foreground">
                     {template.category} • pronto para disparo
                   </p>
+
+                  {/* DIGITALE_DUPLICATE_VISIBLE_V1 */}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="mt-3 w-full gap-2"
+                    disabled={duplicating !== null}
+                    onClick={() => void handleDuplicate(template.id)}
+                  >
+                    <Copy size={14} />
+                    {duplicating === template.id
+                      ? "Duplicando..."
+                      : "Duplicar"}
+                  </Button>
+
                 </div>
               </motion.div>
             ))}
