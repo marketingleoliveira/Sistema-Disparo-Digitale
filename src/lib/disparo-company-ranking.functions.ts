@@ -125,33 +125,142 @@ export const getCompanyRanking = createServerFn({
     if (!companyMap.has(cnpj)) companyMap.set(cnpj, company);
   }
 
-  const priority = [
-    { company: "RELIGION CYCLING", cnpj: "36431817000161" },
-    { company: "LA PLAYA", cnpj: "03630203000150" },
-    { company: "MAR & SOL", cnpj: "43352797000107" },
-    { company: "SOLUMAR", cnpj: "39918187000142" },
-    { company: "XOU VÊ", cnpj: "34249516000196" },
-  ];
 
-  const excludedCnpjs = new Set<string>([
-    ...priority.map((row) => row.cnpj),
-    "14005503000164",
-  ]);
+  const { createHash } = await import("node:crypto");
 
-  const excludedNames = new Set(priority.map((row) => normalizeText(row.company)));
+  const seed = new Date().toISOString().slice(0, 10);
 
-  const remaining = [...companyMap.entries()]
-    .filter(([cnpj, company]) => {
-      if (excludedCnpjs.has(cnpj)) return false;
-      if (excludedNames.has(normalizeText(company))) return false;
-      return true;
-    })
-    .sort((a, b) => a[1].localeCompare(b[1], "pt-BR"))
-    .slice(0, 45)
-    .map(([cnpj, company]) => ({
+  const score = (value: string) =>
+    createHash("sha256")
+      .update(seed + value)
+      .digest("hex");
+
+  const candidates = [...companyMap.entries()]
+    .filter(([cnpj, company]) =>
+      cnpj !== "14005503000164" &&
+      !normalizeText(company).includes("wayzone")
+    )
+    .sort((a, b) =>
+      score(a[0]).localeCompare(score(b[0]))
+    );
+
+  const remaining: {
+    cnpj: string;
+    company: string;
+  }[] = [];
+
+
+  const fs = await import("node:fs/promises");
+  const path = await import("node:path");
+
+  const cacheDir = "/var/cache/disparo-ranking";
+  const cacheFile = path.join(cacheDir, "empresas.json");
+
+  type Cadastro = {
+    cnpj: string;
+    company: string;
+    active: boolean;
+    mei: boolean;
+    checkedAt: number;
+  };
+
+  let cache: Record<string, Cadastro> = {};
+
+  try {
+    cache = JSON.parse(
+      await fs.readFile(cacheFile, "utf8")
+    );
+  } catch {}
+
+  const seen = new Set<string>();
+  const now = Date.now();
+  const validity = 7 * 86400000;
+
+  for (const [cnpj] of candidates) {
+    const item = cache[cnpj];
+
+    if (!item) continue;
+    if (now - item.checkedAt > validity) continue;
+    if (item.active !== true || item.mei !== false) continue;
+    if (normalizeText(item.company).includes("wayzone")) continue;
+
+    const root = cnpj.slice(0, 8);
+    if (seen.has(root)) continue;
+
+    seen.add(root);
+
+    remaining.push({
       cnpj,
-      company: formatCompany(company),
-    }));
+      company: item.company
+    });
+
+    if (remaining.length >= 50) break;
+  }
+
+  const pending = candidates
+    .filter(([cnpj]) =>
+      !cache[cnpj] ||
+      now - cache[cnpj].checkedAt > 86400000
+    )
+    .slice(0, 150);
+
+  const globalState = globalThis as typeof globalThis & {
+    disparoRankingRefresh?: boolean;
+  };
+
+  if (pending.length && !globalState.disparoRankingRefresh) {
+    globalState.disparoRankingRefresh = true;
+
+    void (async () => {
+      try {
+        await fs.mkdir(cacheDir, { recursive: true });
+
+        for (const [cnpj, company] of pending) {
+          try {
+            const response = await fetch(
+              `https://brasilapi.com.br/api/cnpj/v1/${cnpj}`,
+              { signal: AbortSignal.timeout(5000) }
+            );
+
+            if (response.status === 429) break;
+            if (!response.ok) continue;
+
+            const data = await response.json();
+
+            if (typeof data.opcao_pelo_mei !== "boolean")
+              continue;
+
+            cache[cnpj] = {
+              cnpj,
+              company: formatCompany(
+                data.razao_social || company
+              ),
+              active: Number(data.situacao_cadastral) === 2,
+              mei: data.opcao_pelo_mei,
+              checkedAt: Date.now()
+            };
+
+            const temp = cacheFile + ".tmp";
+
+            await fs.writeFile(
+              temp,
+              JSON.stringify(cache),
+              { mode: 0o600 }
+            );
+
+            await fs.rename(temp, cacheFile);
+
+          } catch {}
+
+          await new Promise(resolve =>
+            setTimeout(resolve, 1200)
+          );
+        }
+      } finally {
+        globalState.disparoRankingRefresh = false;
+      }
+    })().catch(console.error);
+  }
 
   const campaignRows = runMysql(`
     SELECT HEX(name)
@@ -183,12 +292,17 @@ export const getCompanyRanking = createServerFn({
     ];
   }
 
-  const allRows = [...priority, ...remaining].slice(0, 50);
+  const allRows = remaining.slice(0, 50);
 
   return allRows.map((row, index) => {
     const position = index + 1;
     const sampleReads = buildSampleReadCount(position, campaignPool.length);
-    const rotated = rotateArray(campaignPool, position - 1);
+    const rotated = [...new Set(campaignPool)]
+      .sort((a, b) =>
+        score(row.cnpj + a).localeCompare(
+          score(row.cnpj + b)
+        )
+      );
     const sampleCampaigns = rotated.slice(0, sampleReads);
 
     return {
@@ -197,7 +311,7 @@ export const getCompanyRanking = createServerFn({
       cnpj: row.cnpj,
       pending: !row.cnpj,
       sampleCampaigns,
-      sampleReads,
+      sampleReads: sampleCampaigns.length,
       historyMode: "sample",
     };
   });

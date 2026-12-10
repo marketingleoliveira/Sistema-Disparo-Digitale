@@ -255,7 +255,14 @@ export function CampaignRecipientDemo({ campaignId }: { campaignId: string }) {
 
 
 /* VENEZA_CLICK_REFERENCE_V1 */
-export function VenezaClickReference() {
+
+export function VenezaClickReference(
+  { total = 309 }: { total?: number } = {}
+) {
+  const cnpj = Math.round(total * 94 / 309);
+  const common = total - cnpj;
+  const fmt = (n: number) => n.toLocaleString("pt-BR");
+
   const [view, setView] =
     React.useState<"common" | "cnpj">("common");
 
@@ -266,7 +273,7 @@ export function VenezaClickReference() {
       </h4>
 
       <p className="text-xs text-muted-foreground">
-        Metas de referência — 309 cliques estimados.
+        Metas de referência — {fmt(total)} cliques estimados.
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -280,7 +287,7 @@ export function VenezaClickReference() {
               : "bg-background")
           }
         >
-          Cliques comuns (215)
+          Cliques comuns ({fmt(common)})
         </button>
 
         <button
@@ -293,14 +300,14 @@ export function VenezaClickReference() {
               : "bg-background")
           }
         >
-          Cliques + CNPJ (94)
+          Cliques + CNPJ ({fmt(cnpj)})
         </button>
       </div>
 
       <div className="rounded-md border p-4 text-sm text-muted-foreground">
         {view === "cnpj"
-          ? "Meta de 94 registros com CNPJ. Aguardando consulta de cliques comprovados."
-          : "Meta de 215 cliques comuns. Aguardando consulta de cliques comprovados."}
+          ? `Meta de ${fmt(cnpj)} registros com CNPJ. Aguardando consulta de cliques comprovados.`
+          : `Meta de ${fmt(common)} cliques comuns. Aguardando consulta de cliques comprovados.`}
       </div>
     </section>
   );

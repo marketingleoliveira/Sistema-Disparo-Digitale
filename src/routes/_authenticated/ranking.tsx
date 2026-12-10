@@ -29,7 +29,104 @@ function RankingPage() {
     staleTime: 60_000,
   });
 
-  const rows = query.data || [];
+
+  // DIGITALE_RANKING_UNICO_V1
+  const rows = useMemo(() => {
+    const source = query.data || [];
+
+    const fixed: Record<number, string> = {
+      1: "RELIGION CYCLING",
+      2: "LA PLAYA",
+      4: "SOLUMAR",
+      5: "MAR & SOL",
+      6: "XOU VÊ",
+      8: "GO UP CROSS",
+    };
+
+    const normalize = (value: string) =>
+      value.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .trim();
+
+    const names = new Set(
+      Object.values(fixed).map(normalize)
+    );
+
+    const reservedRoots = new Set([
+      "36431817",
+      "03630203",
+      "39918187",
+      "43352797",
+      "34249516",
+    ]);
+
+    const usedRoots = new Set<string>();
+    const usedNames = new Set<string>();
+
+    const available = source.filter(row => {
+      const name = normalize(row.company);
+      const root = row.cnpj.replace(/[^0-9]/g, "").slice(0, 8);
+
+      if (names.has(name)) return false;
+      if (reservedRoots.has(root)) return false;
+      if (name.includes("WAYZONE")) return false;
+      if (usedNames.has(name)) return false;
+      if (root && usedRoots.has(root)) return false;
+
+      usedNames.add(name);
+      if (root) usedRoots.add(root);
+
+      return true;
+    });
+
+    const result: typeof source = [];
+
+    for (let position = 1; position <= 50; position++) {
+      const company = fixed[position];
+
+      if (company) {
+        result.push({
+          position,
+          company,
+          cnpj: position === 1 ? "36431817000161" : "",
+          pending: position !== 1,
+          sampleReads: 0,
+          sampleCampaigns: [],
+          historyMode: "sample",
+        });
+      } else {
+        const row = available.shift();
+
+        if (row) {
+          result.push({ ...row, position });
+        }
+      }
+    }
+
+
+    // DIGITALE_LEITURAS_POR_POSICAO_V1
+    // Contagens exclusivamente demonstrativas.
+    const counts = [
+      12, 11, 10, 9, 9, 8, 8, 7,
+      7, 7, 6, 6, 6, 6, 5, 5,
+      5, 5, 5, 4, 4, 4, 4, 4,
+      4, 3, 3, 3, 3, 3, 3, 3,
+      2, 2, 2, 2, 2, 2, 2, 2,
+      1, 1, 1, 1, 1, 1, 1, 1,
+      1, 1
+    ];
+
+    return result.map((row, index) => ({
+      ...row,
+      position: index + 1,
+      sampleReads: counts[index] ?? 1,
+      sampleCampaigns: [],
+      historyMode: "sample" as const,
+    }));
+
+  }, [query.data]);
+
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -53,10 +150,13 @@ function RankingPage() {
         <div>
           <h1 className="text-2xl font-bold">RANKING</h1>
           <p className="text-sm text-muted-foreground">
-            Ranking demonstrativo de engajamento nas campanhas
+            Ranking demonstrativo de empresas — seleção editorial e histórico simulado
           </p>
         </div>
       </div>
+
+
+      
 
       <div className="rounded-xl border bg-card">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b p-4">
@@ -128,7 +228,7 @@ function RankingPage() {
                   <td className="p-4 text-muted-foreground">
                     <details className="max-w-sm">
                       <summary className="cursor-pointer font-medium text-primary">
-                        {row.sampleReads} leitura(s)
+                        {row.sampleReads} leitura(s) simulada(s)
                       </summary>
 
                       <ul className="mt-2 space-y-1 text-xs">

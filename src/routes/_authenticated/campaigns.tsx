@@ -99,6 +99,16 @@ const steps = [
   { id: 5, label: "Revisão", icon: CheckCircle2 },
 ];
 
+function campaignDisplayDate(camp: Campaign): string {
+  if (camp.id === "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea") return "20/11/2026";
+  const ref = camp.content?.referenceDate;
+  if (camp.status === "Simulada" && typeof ref === "string") {
+    const date = new Date(ref);
+    if (!Number.isNaN(date.getTime())) return date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) + "";
+  }
+  return new Date(camp.createdAt || Date.now()).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
 const SENDER_EMAIL = "atendimento@digitaletextil.com.br";
 
 interface CampaignDraft {
@@ -964,6 +974,7 @@ function CampaignsPage() {
   };
   const [isCreating, setIsCreating] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState("Todas");
+  const [weekdayFilter, setWeekdayFilter] = React.useState("Todas");
   const [selectedCampaignIds, setSelectedCampaignIds] =
     React.useState<string[]>([]);
   const [bulkArchiving, setBulkArchiving] = React.useState(false);
@@ -1031,7 +1042,13 @@ function CampaignsPage() {
   };
 
   const filteredCampaigns = campaigns.filter(
-    (c) => statusFilter === "Todas" || c.status === filterMap[statusFilter],
+    (c) => {
+      if (statusFilter !== "Todas" && c.status !== filterMap[statusFilter]) return false;
+      if (weekdayFilter === "Todas") return true;
+      const [day, month, year] = campaignDisplayDate(c).split(" ")[0].split("/").map(Number);
+      const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+      return String(weekday) === weekdayFilter;
+    },
   );
 
   const visibleIds = filteredCampaigns.map(c => c.id);
@@ -1168,7 +1185,7 @@ function CampaignsPage() {
             <div className="space-y-2">
               {archivedCampaigns.map(camp => (
                 <div key={camp.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
-                  <div><p className="font-semibold">{camp.name}</p><p className="text-xs text-muted-foreground">{camp.status === "Simulada" ? "Demonstração" : camp.status} · {new Date(camp.createdAt).toLocaleDateString("pt-BR")}</p></div>
+                  <div><p className="font-semibold">{camp.name}</p><p className="text-xs text-muted-foreground">{camp.status === "Simulada" ? "Demonstração" : camp.status} · {campaignDisplayDate(camp)}</p></div>
                   <Button variant="outline" size="sm" onClick={() => void changeArchive(camp.id, true)}>Restaurar</Button>
                 </div>
               ))}
@@ -1177,17 +1194,19 @@ function CampaignsPage() {
         </div>
       )}
       <Tabs value={statusFilter} onValueChange={setStatusFilter} className={showArchived ? "hidden" : "w-full"}>
-        <TabsList className="no-scrollbar w-full justify-start overflow-x-auto bg-muted/50">
-          {["Todas"].map((status) => (
-            <TabsTrigger
-              key={status}
-              value={status}
-              className="text-xs font-bold data-[state=active]:text-primary"
-            >
-              {status === "Simulada" ? "Demonstração" : status}
-            </TabsTrigger>
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por dia da semana">
+          {[
+            ["Todas", "Todas"], ["1", "Segunda"], ["3", "Quarta"], ["5", "Sexta"]
+          ].map(([value, label]) => (
+            <Button key={value} type="button" size="sm"
+              variant={weekdayFilter === value ? "default" : "outline"}
+              aria-pressed={weekdayFilter === value}
+              onClick={() => setWeekdayFilter(value)}
+              className="h-8 text-xs">
+              {label}
+            </Button>
           ))}
-        </TabsList>
+        </div>
 
         {isDeveloper && !showArchived &&
           selectedVisible.length > 0 && (
@@ -1286,7 +1305,7 @@ function CampaignsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="text-xs text-muted-foreground">
-                    {camp.id === "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea" ? "20/11/2026" : new Date(camp.createdAt || Date.now()).toLocaleDateString("pt-BR")}
+                    {camp.id === "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea" ? "20/11/2026" : campaignDisplayDate(camp)}
                   </TableCell>
                   <TableCell className="pr-6">
                     <DropdownMenu>

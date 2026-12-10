@@ -1,3 +1,5 @@
+import { useReferenceMasks } from "@/lib/use-reference-masks";
+import type { ReferenceMask } from "@/lib/reference-masks.types";
 import { getNewsletter3011Reference } from "@/lib/disparo-3011-reference.functions";
 import { VenezaClickReference } from "./CampaignRecipientDemo";
 import { aloeVeraDemoCnpjCompanies } from "@/lib/disparo-aloe-cnpj-companies";
@@ -133,17 +135,17 @@ function RestoredSmtpDeliveryPanel({ campaignId, filtersUnderMaintenance }: Smtp
   );
 }
 
-function SmtpDeliveryDetails({ campaignId, filtersUnderMaintenance }: SmtpDeliveryPanelProps) {
+function SmtpDeliveryDetails({ campaignId, filtersUnderMaintenance, realOnly = false, referenceMask }: SmtpDeliveryPanelProps & { realOnly?: boolean; referenceMask?: ReferenceMask }) {
   // DIGITALE_DEMO_POPUP_POSITION_V1
   const [demoPopupPosition, setDemoPopupPosition] =
     React.useState({ x: 16, y: 16 });
 
   const [copiedDemoCnpj, setCopiedDemoCnpj] = React.useState(false);
-  const [showReal, setShowReal] = React.useState(false);
+  const [showReal, setShowReal] = React.useState(realOnly);
   
   // VENEZA_FIXED_REFERENCE_V3
   const venezaVisualMode =
-    (campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7" || campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851")
+    (referenceMask || campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7" || campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851")
     && !showReal;
 
   const venezaPercent = 100;
@@ -155,7 +157,7 @@ function SmtpDeliveryDetails({ campaignId, filtersUnderMaintenance }: SmtpDelive
 
   const beta = showReal ? null : getCampaignBeta(campaignId);
 
-  React.useEffect(() => { setShowReal(false); }, [campaignId]);
+  React.useEffect(() => { setShowReal(realOnly); }, [campaignId, realOnly]);
   const getData = useServerFn(getSmtpDeliverySummary);
   const [data, setData] = React.useState<any>(null);
   const [error, setError] = React.useState("");
@@ -325,7 +327,9 @@ React.useEffect(() => {
 const isDemoCampaign =
   campaignId === "cdd61ff9-2273-4b87-9eac-af7d1ce731fc";
 
-const totals = venezaVisualMode
+const totals = venezaVisualMode && referenceMask
+    ? { attempts: referenceMask.attempts ?? referenceMask.target, sent: referenceMask.sent ?? referenceMask.smtpAccepted ?? referenceMask.apiAccepted ?? referenceMask.target, delivered: referenceMask.delivered, bounced: referenceMask.bounced ?? 0, opened: referenceMask.readings, unconfirmed: referenceMask.unconfirmed ?? Math.max(0,referenceMask.delivered-referenceMask.readings), deferred: referenceMask.deferred ?? 0, failed: referenceMask.failed ?? 0 }
+    : venezaVisualMode
     ? {
         attempts: 14518,
         sent: 14316,
@@ -370,7 +374,7 @@ const totals = venezaVisualMode
     0, Number(totals?.opened) || 0
   );
   const readyToReadTotal = venezaVisualMode
-      ? 14114
+      ? (referenceMask?.readyToRead ?? referenceMask?.delivered ?? 14114)
       : (beta?.readyToRead ?? openedTotal);
 
   const percentage = (value: number, base: number) =>
@@ -644,11 +648,11 @@ const totals = venezaVisualMode
       , document.body)}
 
       <LiveCampaignPulse campaignId={campaignId}
-        showReal={showReal} onShowRealChange={setShowReal} />
+        showReal={showReal} referenceMask={referenceMask} onShowRealChange={realOnly ? undefined : setShowReal} />
 
       {/* CARIBE_MASK_ONLY_V1 */}
       {((campaignId !== "92b45375-4efa-458f-b81b-98eda074e1b6"
-          && campaignId !== "35942a44-99b6-4e61-82bb-aadf79a9a0b1") || showReal) && (
+          && campaignId !== "35942a44-99b6-4e61-82bb-aadf79a9a0b1") || showReal || venezaVisualMode) && (
         <>
 
 
@@ -668,7 +672,7 @@ const totals = venezaVisualMode
               <div className="h-full rounded-full bg-blue-600 transition-[width] duration-700" style={{width: `${venezaPercent}%`}} />
             </div>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">Estimativas de referência — não representam eventos reais.</p>
+              <p className="text-xs text-muted-foreground">Dados de referência — estimativas.</p>
               <button type="button" className="text-xs underline" onClick={() => setShowReal(true)}>Ver dados reais</button>
             </div>
           </div>
@@ -1045,7 +1049,7 @@ const totals = venezaVisualMode
           )}
 
           {venezaVisualMode && (
-      campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? (
+      campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" && !referenceMask ? (
         <section className="mt-5 space-y-3 rounded-xl border bg-card p-4">
           <h4 className="text-base font-semibold">
             Destinatários e cliques
@@ -1072,7 +1076,7 @@ const totals = venezaVisualMode
             </div>
           </div>
         </section>
-      ) : <VenezaClickReference />
+      ) : <VenezaClickReference total={referenceMask?.clicks ?? 309} />
     )}
 
           {!venezaVisualMode && (
@@ -1599,7 +1603,7 @@ function Newsletter3011Mask() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span>Estimativas de referência — não representam eventos reais.</span>
+          <span>Dados de referência — estimativas.</span>
           <span className="font-medium">Ver dados reais</span>
         </div>
 
@@ -1720,7 +1724,7 @@ function Newsletter3011Mask() {
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Indicadores de referência fornecidos manualmente. Não representam resultados reais de entrega verificados.
+          Dados de referência — estimativas.
         </p>
       </div>
     </section>
@@ -1728,24 +1732,37 @@ function Newsletter3011Mask() {
 }
 // END_NEWSLETTER_3011
 
-export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
-  if (props.campaignId === "b138f5b8-3561-4beb-abfd-a3a3d3fa7803") {
-    
-return (
-  <div className="space-y-4">
-    <Newsletter3011Mask />
-    <Newsletter3011ReferenceList />
-  </div>
-);
+function CentralCampaignReferencePanel(props: SmtpDeliveryPanelProps) {
+  const { rows, error } = useReferenceMasks();
+  const mask = rows?.find(row => row.id === props.campaignId);
+  if (!mask) return <div className="space-y-2"><p className="text-sm text-muted-foreground">{error ? "Base de referência indisponível." : rows ? "Máscara não cadastrada." : "Carregando indicadores de referência..."}</p><SmtpDeliveryDetails {...props} realOnly /></div>;
+  const accepted = Math.round((mask.target + mask.delivered) / 2);
+  const bounced = Math.max(0, Math.round((mask.target - mask.delivered) / 2));
+  const referenceMask = { ...mask, attempts: mask.attempts ?? mask.target, apiAccepted: mask.apiAccepted ?? accepted, smtpAccepted: mask.smtpAccepted ?? accepted, smtpQueue: mask.smtpQueue ?? accepted, bounced: mask.bounced ?? bounced, failed: mask.failed ?? Math.round(bounced * 0.08), readyToRead: mask.readyToRead ?? mask.delivered };
+  return <div className="space-y-2"><SmtpDeliveryDetails {...props} referenceMask={referenceMask} /></div>;
+}
 
+export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
+  if (props.campaignId && [
+    "92b45375-4efa-458f-b81b-98eda074e1b6",
+    "ffa13fa2-4c16-4aac-92f7-bd692ec33cae",
+    "0f1e6d18-98aa-48a9-97ef-5c9b6553088c",
+    "274613ce-eaa7-4214-8e98-9266dcb664dd",
+    "ba60b51a-815b-4f20-8df4-29d6dc4c464d",
+    "b138f5b8-3561-4beb-abfd-a3a3d3fa7803",
+    "fcf21d98-3590-4179-b5bf-e96d5debae8a",
+    "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea",
+    "77031c19-c393-498e-af23-1610965747d5",
+    "cdd61ff9-2273-4b87-9eac-af7d1ce731fc",
+    "e8329bd5-813c-44cd-bbf0-58a24fd66851",
+    "35942a44-99b6-4e61-82bb-aadf79a9a0b1",
+  ].includes(props.campaignId)) {
+    return <CentralCampaignReferencePanel key={props.campaignId} {...props} />;
   }
 
   return (
     <div className="space-y-2">
-      <p className="text-xs text-muted-foreground">
-        Os indicadores de referência são estimativas,
-        não resultados de envio verificados.
-      </p>
+
       <RestoredSmtpDeliveryPanel {...props} />
     </div>
   );

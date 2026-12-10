@@ -1,3 +1,4 @@
+import type { ReferenceMask } from "@/lib/reference-masks.types";
 import * as React from "react";
 import { getCampaignBeta, TREINO_FORCA_DEMO } from "@/lib/disparo-campaign-beta";
 import { useServerFn } from "@tanstack/react-start";
@@ -116,11 +117,12 @@ function CampaignFlipCard({ showReal, onFlip, children }: {
 export function LiveCampaignPulse({
   campaignId,
   showReal = false,
-  onShowRealChange
+  onShowRealChange, referenceMask
 }: {
   campaignId?: string;
   showReal?: boolean;
   onShowRealChange?: (showReal: boolean) => void;
+  referenceMask?: ReferenceMask;
 }) {
   const fetchPulse = useServerFn(getLiveCampaignPulse);
   const beta = getCampaignBeta(campaignId);
@@ -319,33 +321,33 @@ export function LiveCampaignPulse({
   // DIGITALE_VENEZA_REFERENCE_14518_V2
   // Estimativas exclusivamente visuais.
   if (
-    (campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7" || campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851")
+    (referenceMask || campaignId === "f95990ff-57be-47f1-b43f-8fe37e8415d7" || campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851")
     && !showReal
   ) {
-    const target = 14518;
-    const accepted = 14316;
-    const bounced = target - accepted;
-    const delivered = accepted - bounced;
-    const failed = Math.round(bounced * 0.08);
-    const readings = campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 8763 : Math.round(delivered * 0.82);
-    const clicks = campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 186 : 309;
-    const unconfirmed = delivered - readings;
+    const target = referenceMask?.target ?? 14518;
+    const accepted = referenceMask?.apiAccepted ?? 14316;
+    const bounced = referenceMask?.bounced ?? target - accepted;
+    const delivered = referenceMask?.delivered ?? accepted - bounced;
+    const failed = referenceMask?.failed ?? Math.round(bounced * 0.08);
+    const readings = referenceMask?.readings ?? (campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 8763 : Math.round(delivered * 0.82));
+    const clicks = referenceMask?.clicks ?? (campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? 186 : 309);
+    const unconfirmed = referenceMask?.unconfirmed ?? delivered - readings;
 
     const fmt = (n: number) =>
       n.toLocaleString("pt-BR");
 
     const metrics = [
       ["Destinatários previstos", fmt(target), "#315e91"],
-      ["Tentativas estimadas", fmt(target), "#315e91"],
+      ["Tentativas estimadas", fmt(referenceMask?.attempts ?? target), "#315e91"],
       ["Aceites API estimados", fmt(accepted), "#315e91"],
-      ["Fila SMTP de referência", fmt(accepted), "#64748b"],
-      ["Aceites SMTP estimados", fmt(accepted), "#2563eb"],
-      ["Adiados estimados", "0", "#c38a35"],
+      ["Fila SMTP de referência", fmt(referenceMask?.smtpQueue ?? accepted), "#64748b"],
+      ["Aceites SMTP estimados", fmt(referenceMask?.smtpAccepted ?? accepted), "#2563eb"],
+      ["Adiados estimados", fmt(referenceMask?.deferred ?? 0), "#c38a35"],
       ["Devolvidos estimados", fmt(bounced), "#cc5757"],
       ["Entregas estimadas", fmt(delivered), "#21856b"],
       ["Falhas iniciais estimadas", fmt(failed), "#cc5757"],
-      ["Ritmo SMTP de referência", "0/min", "#21856b"],
-      ["Pronto para Ler (estimado)", fmt(delivered), "#21856b"],
+      ["Ritmo SMTP de referência", fmt(referenceMask?.smtpRate ?? 0) + "/min", "#21856b"],
+      ["Pronto para Ler (estimado)", fmt(referenceMask?.readyToRead ?? delivered), "#21856b"],
       ["Leituras estimadas", fmt(readings), "#315e91"],
       ["Cliques estimados", fmt(clicks), "#7c3aed"],
       ...(campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? [["Aberturas CNPJ estimadas", fmt(74), "#7c3aed"]] : []),
@@ -356,7 +358,7 @@ export function LiveCampaignPulse({
       <section className="space-y-4 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold">
-            {campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? "Bem-estar 27/11" : "Veneza 25/11"}
+            {referenceMask?.name ?? (campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? "Bem-estar 27/11" : "Veneza 25/11")}
           </h3>
           <span className="text-xs font-semibold text-muted-foreground">
             Dados de referência — estimativas
@@ -385,7 +387,7 @@ export function LiveCampaignPulse({
             className="text-sm underline"
             onClick={() => onShowRealChange(true)}
           >
-            Ver dados reais da campanha
+            Limpar
           </button>
         )}
       </section>
@@ -442,7 +444,7 @@ export function LiveCampaignPulse({
             <div className="h-full w-full rounded-full bg-blue-600" />
           </div>
         </div>
-        {onShowRealChange && <button type="button" className="text-sm underline" onClick={() => onShowRealChange(true)}>Ver dados reais da campanha</button>}
+        {onShowRealChange && <button type="button" className="text-sm underline" onClick={() => onShowRealChange(true)}>Limpar</button>}
       </div>
     ));
   }
@@ -481,7 +483,7 @@ export function LiveCampaignPulse({
               Destinatários previstos
             </p>
             <p className="mt-2 text-2xl font-bold text-blue-600 tabular-nums">
-              3
+              {(referenceMask?.target ?? 14518).toLocaleString("pt-BR")}
             </p>
           </div>
         </div>
@@ -502,7 +504,7 @@ export function LiveCampaignPulse({
             className="text-xs text-muted-foreground underline"
             onClick={() => onShowRealChange(true)}
           >
-            Ver dados reais da campanha
+            Limpar
           </button>
         )}
       </section>
@@ -593,7 +595,7 @@ export function LiveCampaignPulse({
             )}
           </div>
         </div>
-        {!lyonSendingDemo && onShowRealChange && <button type="button" className="text-sm underline" onClick={() => onShowRealChange(true)}>Ver dados reais da campanha</button>}
+        {!lyonSendingDemo && onShowRealChange && <button type="button" className="text-sm underline" onClick={() => onShowRealChange(true)}>Limpar</button>}
       </section>
     ));
   }
@@ -717,7 +719,7 @@ export function LiveCampaignPulse({
           disabled={turning}
           className="text-xs text-muted-foreground underline"
         >
-          Ver dados reais da campanha
+          Limpar
         </button>
 
       </section>
