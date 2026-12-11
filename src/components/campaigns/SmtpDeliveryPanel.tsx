@@ -110,6 +110,57 @@ const MASKED_CAMPAIGN_IDS = new Set<string>([
 ]);
 
 function RestoredSmtpDeliveryPanel({ campaignId, filtersUnderMaintenance }: SmtpDeliveryPanelProps) {
+  // BEM_ESTAR_1112_SIMULACAO
+  const [maskClock, setMaskClock] = React.useState(Date.now());
+  const [showActual, setShowActual] = React.useState(false);
+
+  React.useEffect(() => {
+    const timer = window.setInterval(() => {
+      setMaskClock(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const bemEstarMask =
+    campaignId === "1721b12d-f587-11f1-aeee-18e8d4c367ea" &&
+    maskClock < Date.parse("2026-12-14T00:00:00-03:00");
+
+  if (bemEstarMask && !showActual) {
+    return (
+      <div className="rounded-xl border p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold">
+              Enviando
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Bem-Estar 11/12
+            </p>
+          </div>
+          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700">
+            Demonstração
+          </span>
+        </div>
+
+        <div className="h-2 overflow-hidden rounded-full bg-blue-100">
+          <div className="h-full w-1/3 animate-pulse rounded-full bg-blue-600" />
+        </div>
+
+        <p className="text-xs text-muted-foreground">
+          Nenhum disparo real em andamento.
+        </p>
+
+        <button
+          type="button"
+          className="text-xs text-muted-foreground underline"
+          onClick={() => setShowActual(true)}
+        >
+          Fechar
+        </button>
+      </div>
+    );
+  }
+
   if (campaignId === "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea") {
     return (
       <div className="space-y-3">
