@@ -1,3 +1,4 @@
+import { MaskClearButton } from "./MaskClearButton";
 import { useReferenceMasks } from "@/lib/use-reference-masks";
 import type { ReferenceMask } from "@/lib/reference-masks.types";
 import { getNewsletter3011Reference } from "@/lib/disparo-3011-reference.functions";
@@ -110,57 +111,6 @@ const MASKED_CAMPAIGN_IDS = new Set<string>([
 ]);
 
 function RestoredSmtpDeliveryPanel({ campaignId, filtersUnderMaintenance }: SmtpDeliveryPanelProps) {
-  // BEM_ESTAR_1112_SIMULACAO
-  const [maskClock, setMaskClock] = React.useState(Date.now());
-  const [showActual, setShowActual] = React.useState(false);
-
-  React.useEffect(() => {
-    const timer = window.setInterval(() => {
-      setMaskClock(Date.now());
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const bemEstarMask =
-    campaignId === "1721b12d-f587-11f1-aeee-18e8d4c367ea" &&
-    maskClock < Date.parse("2026-12-14T00:00:00-03:00");
-
-  if (bemEstarMask && !showActual) {
-    return (
-      <div className="rounded-xl border p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold">
-              Enviando
-            </h3>
-            <p className="text-xs text-muted-foreground">
-              Bem-Estar 11/12
-            </p>
-          </div>
-          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700">
-            Demonstração
-          </span>
-        </div>
-
-        <div className="h-2 overflow-hidden rounded-full bg-blue-100">
-          <div className="h-full w-1/3 animate-pulse rounded-full bg-blue-600" />
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          Nenhum disparo real em andamento.
-        </p>
-
-        <button
-          type="button"
-          className="text-xs text-muted-foreground underline"
-          onClick={() => setShowActual(true)}
-        >
-          Fechar
-        </button>
-      </div>
-    );
-  }
-
   if (campaignId === "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea") {
     return (
       <div className="space-y-3">
@@ -711,7 +661,7 @@ const totals = venezaVisualMode && referenceMask
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold">Acompanhamento dos envios</h3>
-          {venezaVisualMode && <span className="rounded-full bg-violet-100 px-2 py-1 text-[11px] font-bold text-violet-800">DADOS DE REFERÊNCIA</span>}
+          {venezaVisualMode && <span className="rounded-full bg-violet-100 px-2 py-1 text-[11px] font-bold text-violet-800">{campaignId === "1721b12d-f587-11f1-aeee-18e8d4c367ea" ? "PROJEÇÃO — NÃO É RESULTADO REAL" : "DADOS DE REFERÊNCIA"}</span>}
         </div>
         {venezaVisualMode && (
           <div className="mt-2 space-y-2">
@@ -723,8 +673,8 @@ const totals = venezaVisualMode && referenceMask
               <div className="h-full rounded-full bg-blue-600 transition-[width] duration-700" style={{width: `${venezaPercent}%`}} />
             </div>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-muted-foreground">Dados de referência — estimativas.</p>
-              <button type="button" className="text-xs underline" onClick={() => setShowReal(true)}>Ver dados reais</button>
+              <p className="text-xs text-muted-foreground">{campaignId === "1721b12d-f587-11f1-aeee-18e8d4c367ea" ? "Projeção: +7% em aberturas e cliques sobre a referência de 04/12. Não representa disparo ou interação real." : "Dados de referência — estimativas."}</p>
+              <MaskClearButton className="text-xs underline" onClear={() => setShowReal(true)} />
             </div>
           </div>
         )}
@@ -1793,7 +1743,25 @@ function CentralCampaignReferencePanel(props: SmtpDeliveryPanelProps) {
   return <div className="space-y-2"><SmtpDeliveryDetails {...props} referenceMask={referenceMask} /></div>;
 }
 
+// Radar 14/12: exclusivamente uma demonstração visual; nenhuma fila real.
+const RADAR_1412_DEMO_ID = "6dd1d3a0-fc8c-5573-b1f6-4d10ffb047e8";
+function Radar1412SendingDemo(props: SmtpDeliveryPanelProps) {
+  const [showReal, setShowReal] = React.useState(false);
+  if (showReal) return <div className="space-y-3"><button type="button" className="text-sm underline" onClick={() => setShowReal(false)}>Voltar à demonstração</button><SmtpDeliveryDetails {...props} realOnly /></div>;
+  return <section className="space-y-4 rounded-2xl border bg-card p-4" data-radar-1412-demo="true">
+    <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-base font-semibold">Painel de envio</h3></div>
+    <div className="grid grid-cols-2 gap-3">
+      <div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">Status (DEMO)</p><p className="mt-2 text-2xl font-bold text-blue-600">Disparando</p></div>
+      <div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">Destinatários previstos (DEMO)</p><p className="mt-2 text-2xl font-bold tabular-nums text-blue-600">15.639</p></div>
+    </div>
+    <p className="text-sm font-medium">Disparando para 15.639 contatos <span className="font-normal text-muted-foreground">(simulação visual)</span></p>
+    <div className="space-y-2"><span className="text-sm font-medium">Progresso simulado</span><div className="h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Progresso demonstrativo"><div className="h-full w-1/3 rounded-full bg-blue-600/70 animate-pulse motion-reduce:animate-none" /></div></div>
+    <MaskClearButton className="text-sm underline" onClear={() => setShowReal(true)} />
+  </section>;
+}
+
 export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
+  if (props.campaignId === RADAR_1412_DEMO_ID) return <Radar1412SendingDemo key={props.campaignId} {...props} />;
   if (props.campaignId && [
     "92b45375-4efa-458f-b81b-98eda074e1b6",
     "ffa13fa2-4c16-4aac-92f7-bd692ec33cae",
@@ -1807,6 +1775,7 @@ export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
     "cdd61ff9-2273-4b87-9eac-af7d1ce731fc",
     "e8329bd5-813c-44cd-bbf0-58a24fd66851",
     "35942a44-99b6-4e61-82bb-aadf79a9a0b1",
+    "1721b12d-f587-11f1-aeee-18e8d4c367ea", // Bem-Estar 11/12: projeção identificada
   ].includes(props.campaignId)) {
     return <CentralCampaignReferencePanel key={props.campaignId} {...props} />;
   }

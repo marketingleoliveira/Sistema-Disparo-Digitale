@@ -1,3 +1,4 @@
+import { MaskClearButton } from "./MaskClearButton";
 import type { ReferenceMask } from "@/lib/reference-masks.types";
 import * as React from "react";
 import { getCampaignBeta, TREINO_FORCA_DEMO } from "@/lib/disparo-campaign-beta";
@@ -382,13 +383,7 @@ export function LiveCampaignPulse({
         </div>
 
         {onShowRealChange && (
-          <button
-            type="button"
-            className="text-sm underline"
-            onClick={() => onShowRealChange(true)}
-          >
-            Limpar
-          </button>
+          <MaskClearButton className="text-sm underline" onClear={() => onShowRealChange(true)} />
         )}
       </section>
     );
@@ -444,7 +439,7 @@ export function LiveCampaignPulse({
             <div className="h-full w-full rounded-full bg-blue-600" />
           </div>
         </div>
-        {onShowRealChange && <button type="button" className="text-sm underline" onClick={() => onShowRealChange(true)}>Limpar</button>}
+        {onShowRealChange && <MaskClearButton className="text-sm underline" onClear={() => onShowRealChange(true)} />}
       </div>
     ));
   }
@@ -499,13 +494,7 @@ export function LiveCampaignPulse({
         </div>
 
         {onShowRealChange && (
-          <button
-            type="button"
-            className="text-xs text-muted-foreground underline"
-            onClick={() => onShowRealChange(true)}
-          >
-            Limpar
-          </button>
+          <MaskClearButton className="text-xs text-muted-foreground underline" onClear={() => onShowRealChange(true)} />
         )}
       </section>
     ));
@@ -595,7 +584,7 @@ export function LiveCampaignPulse({
             )}
           </div>
         </div>
-        {!lyonSendingDemo && onShowRealChange && <button type="button" className="text-sm underline" onClick={() => onShowRealChange(true)}>Limpar</button>}
+        {!lyonSendingDemo && onShowRealChange && <MaskClearButton className="text-sm underline" onClear={() => onShowRealChange(true)} />}
       </section>
     ));
   }
@@ -707,9 +696,8 @@ export function LiveCampaignPulse({
 
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
+        <MaskClearButton
+          onClear={() => {
             if (onShowRealChange) {
               onShowRealChange(true);
             } else {
@@ -718,9 +706,7 @@ export function LiveCampaignPulse({
           }}
           disabled={turning}
           className="text-xs text-muted-foreground underline"
-        >
-          Limpar
-        </button>
+        />
 
       </section>
     ));
