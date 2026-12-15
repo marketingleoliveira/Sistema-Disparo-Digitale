@@ -21,6 +21,7 @@ import {
   CalendarClock,
   Save,
   FileText,
+  ArrowUp, ArrowDown, Minus,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -59,6 +60,9 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { CampaignMaskTopRanking } from "@/components/campaigns/CampaignMaskTopRanking";
+import { useReferenceMasks } from "@/lib/use-reference-masks";
+import { getScore } from "@/lib/campaign-reference-score";
+import { compareCampaignScores, type CampaignPerformance } from "@/lib/campaign-performance";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -103,10 +107,31 @@ function campaignDisplayDate(camp: Campaign): string {
   if (camp.id === "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea") return "20/11/2026";
   const ref = camp.content?.referenceDate;
   if (camp.status === "Simulada" && typeof ref === "string") {
+    // Datas civis (YYYY-MM-DD) não têm fuso horário. Não converter para UTC.
+    const civil = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ref.trim());
+    if (civil) {
+      const [, year, month, day] = civil;
+      const check = new Date(ref.trim() + "T12:00:00Z");
+      if (!Number.isNaN(check.getTime()) && check.toISOString().slice(0, 10) === ref.trim()) {
+        return `${day}/${month}/${year}`;
+      }
+    }
     const date = new Date(ref);
     if (!Number.isNaN(date.getTime())) return date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) + "";
   }
   return new Date(camp.createdAt || Date.now()).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}
+
+function PerformanceIndicator({ result, loading }: { result?: CampaignPerformance; loading: boolean }) {
+ if (loading) return <span className="text-[10px] text-muted-foreground">Calculando…</span>;
+ if (!result) return <span className="text-[10px] text-muted-foreground" title="Sem campanhas anteriores do mesmo dia com dados de referência comparáveis.">Sem comparação</span>;
+ const { kind, score, average, delta, prior } = result;
+ const Icon=kind==="up"?ArrowUp:kind==="down"?ArrowDown:Minus;
+ const color=kind==="up"?"text-emerald-700":kind==="down"?"text-red-600":"text-amber-600";
+ const label=kind==="up"?"Melhorou":kind==="down"?"Piorou":"Estável";
+ const n=(v:number)=>v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+ const description=label+" (dados de referência; não são resultados reais). Score "+n(score)+" vs. média "+n(average)+" de "+prior.length+" anterior(es): "+prior.map(x=>x.name+" ("+x.date+")").join(", ");
+ return <span tabIndex={0} title={description} aria-label={description} className={cn("inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-xs font-semibold",color)}><Icon size={18} strokeWidth={2.5} aria-hidden="true"/><span>{delta>0?"+":""}{n(delta)} pts</span><span className="text-[9px] font-normal text-muted-foreground">ref. não real</span></span>;
 }
 
 const SENDER_EMAIL = "atendimento@digitaletextil.com.br";
@@ -975,6 +1000,15 @@ function CampaignsPage() {
   const [isCreating, setIsCreating] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState("Todas");
   const [weekdayFilter, setWeekdayFilter] = React.useState("Todas");
+  const { rows: performanceMasks, error: performanceError } = useReferenceMasks();
+  const performanceById = React.useMemo(()=>{
+    const masks=new Map((performanceMasks??[]).map(x=>[x.id,x]));
+    return compareCampaignScores(campaigns.flatMap(c=>{
+      const mask=masks.get(c.id);
+      if(!mask||mask.target<=0||mask.delivered<=0)return [];
+      return [{id:c.id,name:c.name,date:campaignDisplayDate(c),score:getScore(mask).score}];
+    }));
+  },[campaigns,performanceMasks]);
   const [selectedCampaignIds, setSelectedCampaignIds] =
     React.useState<string[]>([]);
   const [bulkArchiving, setBulkArchiving] = React.useState(false);
@@ -1295,7 +1329,10 @@ function CampaignsPage() {
                   )}
                   <TableCell className="pl-6">
                     <div className="flex flex-col">
-                      <CampaignDetailsModal campaignId={camp.id} name={camp.name} filtersUnderMaintenance={camp.status === "Enviada"} />
+                      <div className="flex flex-wrap items-center gap-2">
+                        <CampaignDetailsModal campaignId={camp.id} name={camp.name} filtersUnderMaintenance={camp.status === "Enviada"} />
+                        <PerformanceIndicator result={performanceById.get(camp.id)} loading={performanceMasks===null&&!performanceError}/>
+                      </div>
                       <span className="text-[10px] text-muted-foreground">{camp.subject}</span>
                     </div>
                   </TableCell>

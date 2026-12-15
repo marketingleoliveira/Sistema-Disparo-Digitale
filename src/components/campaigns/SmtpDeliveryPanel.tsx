@@ -661,7 +661,7 @@ const totals = venezaVisualMode && referenceMask
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-semibold">Acompanhamento dos envios</h3>
-          {venezaVisualMode && <span className="rounded-full bg-violet-100 px-2 py-1 text-[11px] font-bold text-violet-800">{campaignId === "1721b12d-f587-11f1-aeee-18e8d4c367ea" ? "PROJEÇÃO — NÃO É RESULTADO REAL" : "DADOS DE REFERÊNCIA"}</span>}
+          {venezaVisualMode && <span className="rounded-full bg-violet-100 px-2 py-1 text-[11px] font-bold text-violet-800">{campaignId === "1721b12d-f587-11f1-aeee-18e8d4c367ea" ? "PROJEÇÃO — NÃO É RESULTADO REAL" : campaignId === "6dd1d3a0-fc8c-5573-b1f6-4d10ffb047e8" ? "DADOS SIMULADOS" : "DADOS DE REFERÊNCIA"}</span>}
         </div>
         {venezaVisualMode && (
           <div className="mt-2 space-y-2">
@@ -1743,25 +1743,7 @@ function CentralCampaignReferencePanel(props: SmtpDeliveryPanelProps) {
   return <div className="space-y-2"><SmtpDeliveryDetails {...props} referenceMask={referenceMask} /></div>;
 }
 
-// Radar 14/12: exclusivamente uma demonstração visual; nenhuma fila real.
-const RADAR_1412_DEMO_ID = "6dd1d3a0-fc8c-5573-b1f6-4d10ffb047e8";
-function Radar1412SendingDemo(props: SmtpDeliveryPanelProps) {
-  const [showReal, setShowReal] = React.useState(false);
-  if (showReal) return <div className="space-y-3"><button type="button" className="text-sm underline" onClick={() => setShowReal(false)}>Voltar à demonstração</button><SmtpDeliveryDetails {...props} realOnly /></div>;
-  return <section className="space-y-4 rounded-2xl border bg-card p-4" data-radar-1412-demo="true">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h3 className="text-base font-semibold">Painel de envio</h3></div>
-    <div className="grid grid-cols-2 gap-3">
-      <div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">Status (DEMO)</p><p className="mt-2 text-2xl font-bold text-blue-600">Disparando</p></div>
-      <div className="rounded-xl border p-3"><p className="text-xs text-muted-foreground">Destinatários previstos (DEMO)</p><p className="mt-2 text-2xl font-bold tabular-nums text-blue-600">15.639</p></div>
-    </div>
-    <p className="text-sm font-medium">Disparando para 15.639 contatos <span className="font-normal text-muted-foreground">(simulação visual)</span></p>
-    <div className="space-y-2"><span className="text-sm font-medium">Progresso simulado</span><div className="h-3 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Progresso demonstrativo"><div className="h-full w-1/3 rounded-full bg-blue-600/70 animate-pulse motion-reduce:animate-none" /></div></div>
-    <MaskClearButton className="text-sm underline" onClear={() => setShowReal(true)} />
-  </section>;
-}
-
 export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
-  if (props.campaignId === RADAR_1412_DEMO_ID) return <Radar1412SendingDemo key={props.campaignId} {...props} />;
   if (props.campaignId && [
     "92b45375-4efa-458f-b81b-98eda074e1b6",
     "ffa13fa2-4c16-4aac-92f7-bd692ec33cae",
@@ -1770,6 +1752,7 @@ export function SmtpDeliveryPanel(props: SmtpDeliveryPanelProps) {
     "ba60b51a-815b-4f20-8df4-29d6dc4c464d",
     "b138f5b8-3561-4beb-abfd-a3a3d3fa7803",
     "fcf21d98-3590-4179-b5bf-e96d5debae8a",
+    "6dd1d3a0-fc8c-5573-b1f6-4d10ffb047e8", // Newsletter 14/12: cenário demonstrativo concluído
     "2a3a8e60-e72f-11f1-80bf-18e8d4c367ea",
     "77031c19-c393-498e-af23-1610965747d5",
     "cdd61ff9-2273-4b87-9eac-af7d1ce731fc",

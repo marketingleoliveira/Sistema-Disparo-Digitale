@@ -359,10 +359,10 @@ export function LiveCampaignPulse({
       <section className="space-y-4 rounded-2xl border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-base font-semibold">
-            {referenceMask?.name ?? (campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? "Bem-estar 27/11" : "Veneza 25/11")}
+            {campaignId === "6dd1d3a0-fc8c-5573-b1f6-4d10ffb047e8" ? "Newsletter 14/12" : referenceMask?.name ?? (campaignId === "e8329bd5-813c-44cd-bbf0-58a24fd66851" ? "Bem-estar 27/11" : "Veneza 25/11")}
           </h3>
           <span className="text-xs font-semibold text-muted-foreground">
-            Dados de referência — estimativas
+            {campaignId === "6dd1d3a0-fc8c-5573-b1f6-4d10ffb047e8" ? "Dados simulados — não reais" : "Dados de referência — estimativas"}
           </span>
         </div>
 
